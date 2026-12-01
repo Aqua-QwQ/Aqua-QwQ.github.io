@@ -5,7 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Academic homepage of Junning Tian. I began my undergraduate studies at Minzu University of China in 2024.">
   <meta name="color-scheme" content="dark light">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Junning Tian · Academic Homepage">
+  <meta property="og:description" content="Academic homepage of Junning Tian. I began my undergraduate studies at Minzu University of China in 2024.">
+  <meta property="og:url" content="https://aqua-qwq.github.io/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://aqua-qwq.github.io/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cstyle%3Epath%7Bfill:%238c3655%7D@media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23f0b0c2%7D%7D%3C/style%3E%3Cpath d='M20.5 15.3A8.7 8.7 0 0 1 9 3.5a8.8 8.8 0 1 0 11.5 11.8Z'/%3E%3C/svg%3E">
   <title>Junning Tian · Academic Homepage</title>
+  <script id="person-schema" type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Junning Tian",
+      "jobTitle": "Undergraduate Student",
+      "affiliation": {
+        "@type": "CollegeOrUniversity",
+        "name": "Minzu University of China",
+        "url": "https://www.muc.edu.cn/"
+      },
+      "knowsAbout": ["AI Agents", "Large Language Models (LLMs)"],
+      "url": "https://aqua-qwq.github.io/",
+      "sameAs": ["https://github.com/Aqua-QwQ"]
+    }
+  </script>
   <script>
     /* 时段以访问者的本地时间为准。结束时间归入下一个时段。 */
     const skyClock = (() => {
@@ -63,6 +86,7 @@
         if (manual) {
           layers.forEach(layer => root.style.removeProperty(`--wash-${layer}`));
           sceneProperties.forEach(([property]) => root.style.removeProperty(property));
+          root.toggleAttribute('data-stars-off', period.key === 'day');
           return period;
         }
 
@@ -84,6 +108,8 @@
           const b = to[index + 2];
           root.style.setProperty(property, `${(a + (b - a) * progress).toFixed(4)}${unit}`);
         });
+        const stars = from[6] + (to[6] - from[6]) * progress;
+        root.toggleAttribute('data-stars-off', stars <= 0.005);
         return period;
       }
 
@@ -93,7 +119,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
   <style>
     /* 四时配色。每套主题同时定义阅读层、天空细节、月亮位置与可见度。 */
     :root {
@@ -126,8 +152,8 @@
       --moon-y: 7vh;
       --moon-scale: 1;
       --crescent: 0%;
-      --serif: "Cormorant Garamond", Georgia, "Noto Serif SC", serif;
-      --sans: Inter, system-ui, "Noto Sans SC", sans-serif;
+      --serif: "Cormorant Garamond", Georgia, "Songti SC", "STSong", "Noto Serif SC", serif;
+      --sans: Inter, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
     }
     :root[data-sky="dawn"], :root[data-sky="day"], :root[data-sky="dusk"] {
       color-scheme: light;
@@ -227,12 +253,18 @@
 
     .skip-link {
       position: fixed;
-      z-index: 5;
-      top: .5rem;
+      z-index: 10;
+      top: .65rem;
       left: 1rem;
-      padding: .5rem 1rem;
-      transform: translateY(-150%);
+      padding: .48rem .95rem;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      transform: translateY(-160%);
       background: var(--surface);
+      box-shadow: 0 .4rem 1.2rem var(--frame-shadow);
+      text-decoration: none;
+      font-size: .875rem;
+      font-weight: 600;
     }
     .skip-link:focus { transform: none; }
     .header {
@@ -241,6 +273,7 @@
       top: 0;
       border-bottom: 1px solid var(--line);
       background: var(--nav);
+      -webkit-backdrop-filter: blur(16px);
       backdrop-filter: blur(16px);
     }
     .nav-shell { position: relative; display: flex; align-items: center; gap: clamp(.85rem, 1.65vw, 1.5rem); min-height: 4.4rem; }
@@ -305,7 +338,7 @@
     }
     .bio h1 {
       margin-bottom: clamp(1rem, 2vw, 1.35rem);
-      font: 600 clamp(2.55rem, 5.15vw, 4.6rem)/1.12 "Source Serif 4", Georgia, serif;
+      font: 600 clamp(2.55rem, 5.15vw, 4.6rem)/1.12 "Source Serif 4", Georgia, "Songti SC", "Noto Serif SC", serif;
       letter-spacing: -.042em;
       text-wrap: balance;
     }
@@ -409,20 +442,22 @@
     .news-list time::before { content: ""; width: .32rem; height: .32rem; border-radius: 50%; background: var(--accent); }
     .news-list strong { color: var(--text); font-weight: 600; }
 
-    .paper-list { display: grid; gap: .85rem; }
+    .paper-list, .project-list { display: grid; gap: .85rem; }
+    .paper-card, .project-card {
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      background: var(--glass);
+      transition: background-color .75s ease, border-color .2s ease, box-shadow .2s ease;
+    }
     .paper-card {
       display: grid;
       grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
       align-items: start;
       gap: 1.35rem;
       padding: 1rem;
-      border: 1px solid var(--line);
-      border-radius: 1rem;
-      background: var(--glass);
-      backdrop-filter: blur(12px);
-      transition: border-color .2s, box-shadow .2s;
     }
-    .paper-card:hover { border-color: var(--orbit); box-shadow: 0 0 1.8rem var(--halo); }
+    .paper-card:hover, .project-card:hover { border-color: var(--orbit); box-shadow: 0 0 1.8rem var(--halo); }
     .paper-thumb {
       display: block;
       width: 100%;
@@ -432,7 +467,10 @@
       box-shadow: 0 .25rem .9rem rgb(8 10 17 / 21%);
       background: #18223b;
     }
-    .paper-card h3 { color: var(--text); font-size: clamp(1.05rem, 2vw, 1.19rem); line-height: 1.4; font-weight: 650; }
+    .paper-card h3, .project-card h3 { color: var(--text); font-size: clamp(1.05rem, 2vw, 1.19rem); line-height: 1.4; font-weight: 650; }
+    .project-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+    .project-summary { margin-top: .38rem; color: var(--muted); font-size: .9375rem; }
+    .project-card .tag-list { margin-top: .65rem; }
     .authors { margin: .25rem 0 .45rem; color: var(--muted); font-size: .875rem; }
     .authors strong { color: var(--text); font-weight: 700; }
     .venue { display: inline-block; border-color: transparent; padding: .18rem .55rem; background: var(--accent-fill); color: var(--accent); font-weight: 600; }
@@ -452,6 +490,7 @@
     .footer { display: flex; gap: .85rem; align-items: center; justify-content: space-between; padding: .95rem 1.3rem; margin-top: 1rem; margin-bottom: 1.25rem; border: 1px solid var(--line); border-radius: .9rem; background: var(--reading); color: var(--quiet); font-size: .875rem; }
     .footer-moon { color: var(--accent); font-size: 1.1rem; }
     .footer-note { font: italic 600 1.25rem/1.15 var(--serif); color: var(--blue); }
+    .noscript-note { margin-bottom: 1.25rem; padding: .75rem 1.1rem; border: 1px solid var(--line); border-radius: .8rem; background: var(--reading); color: var(--muted); font-size: .875rem; }
 
     @media (max-width: 49rem) {
       .nav-shell { gap: .6rem; }
@@ -459,6 +498,7 @@
       .navigation {
         display: none;
         position: absolute;
+        z-index: 6;
         top: calc(100% + .5rem);
         right: 0;
         min-width: min(13rem, 100%);
@@ -592,7 +632,11 @@
       box-shadow: 0 0 .35rem var(--star);
       animation: starlight 24s var(--delay, 0s) ease-in-out infinite alternate;
     }
-    [data-sky="day"]:not([data-sky-auto]) .sky-particles i { animation-play-state: paused; }
+    [data-sky-paused] .sky *,
+    [data-stars-off] .sky-particles i,
+    [data-sky="day"]:not([data-sky-auto]) .sky-particles i {
+      animation-play-state: paused;
+    }
     @keyframes starlight {
       from { opacity: .3; transform: translate(0, -.2rem); }
       to { opacity: 1; transform: translate(.5rem, 1.65rem); }
@@ -606,7 +650,14 @@
       border: 1px solid var(--line);
       border-radius: 1.45rem;
       box-shadow: 0 1.5rem 5rem var(--frame-shadow);
+      -webkit-backdrop-filter: blur(14px);
       backdrop-filter: blur(14px);
+    }
+    [data-sky-ready] :is(.header, .reading-shell, .footer, .tag-list li, .venue, .bib-panel) {
+      transition: background-color .75s ease, border-color .75s ease, color .5s ease, box-shadow .75s ease;
+    }
+    [data-sky-ready] :is(.icon-button, .sky-switch summary, .pill) {
+      transition: background-color .75s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
     }
 
     .sky-switch { position: relative; flex: none; }
@@ -634,6 +685,7 @@
     .sky-switch[open] .sky-chevron { transform: rotate(180deg); }
     .sky-options {
       position: absolute;
+      z-index: 6;
       right: 0;
       top: calc(100% + .6rem);
       width: min(16.25rem, calc(100vw - 2rem));
@@ -681,7 +733,9 @@
       .reading-shell { margin-top: 2.75rem; border-radius: 1.05rem; }
       .sky-moon {
         width: 1.8rem;
-        transform: translate3d(var(--visible-moon-x), 4.85rem, 0) scale(var(--visible-moon-scale));
+        --mobile-moon-x: clamp(.75rem, var(--visible-moon-x), calc(100vw - 2.55rem));
+        --mobile-moon-y: calc(4.55rem + var(--visible-moon-y) * .07);
+        transform: translate3d(var(--mobile-moon-x), var(--mobile-moon-y), 0) scale(var(--visible-moon-scale));
         box-shadow: 0 0 1.25rem color-mix(in srgb, var(--moon-glow), transparent var(--moon-halo-mix));
       }
       .sky-switch summary { gap: .38rem; padding-inline: .6rem; }
@@ -692,6 +746,25 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+    @media print {
+      :root, :root[data-sky] {
+        color-scheme: light;
+        --bg: #fff;
+        --reading: #fff;
+        --surface: #fff;
+        --glass: #fff;
+        --text: #14141f;
+        --muted: #383a4b;
+        --quiet: #525568;
+        --line: #d4d7e3;
+        --accent: #7a2645;
+        --blue: #26365c;
+      }
+      .sky, .header, .skip-link, .orbit, .portrait-star { display: none !important; }
+      .reading-shell, .footer { margin-top: 0; border: 0; box-shadow: none; backdrop-filter: none; padding-inline: 0; }
+      .news-window { max-height: none; overflow: visible; }
+      .portrait img { mask-image: none; }
     }
   </style>
 </head>
@@ -746,8 +819,9 @@
         <a href="#about" aria-current="location">About</a>
         <a href="#news" hidden>News</a>
         <a href="#publications">Publications</a>
+        <a href="#projects" hidden>Projects</a>
         <a href="#experience">Experience</a>
-        <a href="#cv">CV</a>
+        <a href="#cv" hidden>CV</a>
       </nav>
       <details id="sky-switch" class="sky-switch" hidden>
         <summary aria-label="Sky appearance">
@@ -768,7 +842,7 @@
         <!-- 身份、机构、简介与研究方向在本文件底部的 Profile 配置中替换。 -->
         <h1 id="name" data-name>Junning Tian</h1>
         <p class="affiliation">
-          <a id="institution" href="https://www.muc.edu.cn/">Minzu University of China</a>
+          <a id="institution" href="https://www.muc.edu.cn/" rel="noopener">Minzu University of China</a>
           <span id="role">Undergraduate Student</span>
         </p>
         <p class="intro" id="bio">I began my undergraduate studies at Minzu University of China in 2024.</p>
@@ -776,7 +850,9 @@
           <h2>Research Interests</h2>
           <ul id="interests" class="tag-list"><li>AI Agents</li><li>Large Language Models (LLMs)</li></ul>
         </div>
-        <ul class="socials" id="socials" aria-label="Academic profiles"></ul>
+        <ul class="socials" id="socials" aria-label="Academic profiles">
+          <li><a href="https://github.com/Aqua-QwQ" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 20c-4.3 1.2-4.3-2.1-6-2.5m12 5v-3a2.8 2.8 0 0 0-.8-2.2c2.8-.3 5.8-1.4 5.8-6.3A4.9 4.9 0 0 0 18.2 7c.4-1.1.3-2.4-.1-3.5 0 0-1-.3-3.6 1.4a12.8 12.8 0 0 0-6.5 0C5.5 3.2 4.5 3.5 4.5 3.5 4.1 4.6 4 5.9 4.4 7A4.9 4.9 0 0 0 3 11c0 4.9 3 6 5.8 6.3a2.8 2.8 0 0 0-.8 2.2v3"/></svg>GitHub</a></li>
+        </ul>
       </div>
 
       <div class="portrait-stage">
@@ -808,12 +884,19 @@
       <div class="paper-list" id="paper-list"></div>
     </section>
 
-    <section class="section" id="experience" aria-labelledby="experience-title">
-      <div class="section-heading"><h2 id="experience-title">Education &amp; Experience</h2></div>
-      <ol class="experience-list" id="experience-list"></ol>
+    <section class="section" id="projects" aria-labelledby="projects-title" hidden>
+      <div class="section-heading"><h2 id="projects-title">Projects</h2></div>
+      <div class="project-list" id="project-list"></div>
     </section>
 
-    <section class="section cv-section" id="cv" aria-labelledby="cv-title">
+    <section class="section" id="experience" aria-labelledby="experience-title">
+      <div class="section-heading"><h2 id="experience-title">Education &amp; Experience</h2></div>
+      <ol class="experience-list" id="experience-list">
+        <li><div><h3>Minzu University of China</h3><p>Undergraduate Student</p></div><span>2024 – Present</span></li>
+      </ol>
+    </section>
+
+    <section class="section cv-section" id="cv" aria-labelledby="cv-title" hidden>
       <div class="section-heading"><h2 id="cv-title">Curriculum Vitae</h2></div>
       <p class="cv-placeholder" id="cv-placeholder">No CV available.</p>
       <a class="pill" id="cv-download" hidden>View CV (PDF)</a>
@@ -825,13 +908,13 @@
     <span class="footer-moon" aria-hidden="true">☾</span>
     <span class="footer-note">The moon keeps its own time.</span>
   </footer>
-  <noscript><p class="shell">Enable JavaScript to view the publication, news, and experience lists.</p></noscript>
+  <noscript><p class="shell noscript-note">JavaScript is disabled; dynamic sky controls and interactive BibTeX citations are unavailable.</p></noscript>
   <script>
     'use strict';
 
     /* 个人配置 / Profile
      * 完善个人资料。avatar.src 留空时使用内嵌头像；也可填图片路径或 data URL。
-     * 上传 PDF 后，将 cvUrl 改为 'assets/cv.pdf'。没有对应主页的社交链接可以填空字符串。
+     * 上传 PDF 后，将 cvUrl 改为 'assets/cv.pdf'（CV 栏目和社交入口会自动显示）。没有对应主页的社交链接可填空字符串。
      */
     const profile = {
       name: 'Junning Tian',
@@ -865,6 +948,13 @@
      */
     const papers = [];
 
+    /* 项目展示 / Projects
+     * 数组为空时自动隐藏项目栏目和导航。填入对象即可展示开源项目或课程实践：
+     * { title: 'Project title', year: '2026', summary: 'One-sentence project overview.',
+     *   tags: ['AI Agents', 'Python'], links: { Code: 'https://github.com/Aqua-QwQ/...', Demo: '' } }
+     */
+    const projects = [];
+
     const experience = [
       { organization: profile.institution.name, role: profile.role, dates: '2024 – Present' },
     ];
@@ -880,7 +970,7 @@
 
     function element(tag, text = '', className = '') {
       const node = document.createElement(tag);
-      node.textContent = text;
+      if (text) node.textContent = text;
       if (className) node.className = className;
       return node;
     }
@@ -888,6 +978,7 @@
     function link(label, url, className = '') {
       const anchor = element('a', label, className);
       anchor.href = url;
+      if (/^https?:\/\//i.test(url)) anchor.rel = 'noopener';
       return anchor;
     }
 
@@ -900,14 +991,26 @@
     }
 
     function renderProfile() {
-      document.title = `${profile.name} · Academic Homepage`;
-      document.querySelector('meta[name="description"]').content = `Academic homepage of ${profile.name}. ${profile.bio}`;
+      const pageTitle = `${profile.name} · Academic Homepage`;
+      const description = `Academic homepage of ${profile.name}. ${profile.bio}`;
+      document.title = pageTitle;
+      document.querySelector('meta[name="description"]').content = description;
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      const ogDescription = document.querySelector('meta[property="og:description"]');
+      if (ogTitle) ogTitle.content = pageTitle;
+      if (ogDescription) ogDescription.content = description;
+
       document.querySelectorAll('[data-name]').forEach(node => { node.textContent = profile.name; });
       document.querySelector('#role').textContent = profile.role;
       const institution = document.querySelector('#institution');
       institution.textContent = profile.institution.name;
-      if (profile.institution.url) institution.href = profile.institution.url;
-      else institution.removeAttribute('href');
+      if (profile.institution.url) {
+        institution.href = profile.institution.url;
+        if (/^https?:\/\//i.test(profile.institution.url)) institution.rel = 'noopener';
+      } else {
+        institution.removeAttribute('href');
+        institution.removeAttribute('rel');
+      }
       document.querySelector('#bio').textContent = profile.bio;
       document.querySelector('#interests').replaceChildren(...profile.interests.map(interest => element('li', interest)));
       const avatar = document.querySelector('#avatar');
@@ -915,12 +1018,32 @@
       avatar.alt = profile.avatar.alt;
       document.querySelector('#year').textContent = new Date().getFullYear();
 
+      const schemaNode = document.querySelector('#person-schema');
+      if (schemaNode) {
+        const canonical = document.querySelector('link[rel="canonical"]')?.href || location.href;
+        const schema = {
+          '@context': 'https://schema.org',
+          '@type': 'Person',
+          name: profile.name,
+          jobTitle: profile.role,
+          affiliation: {
+            '@type': 'CollegeOrUniversity',
+            name: profile.institution.name,
+            ...(profile.institution.url ? { url: profile.institution.url } : {}),
+          },
+          knowsAbout: profile.interests,
+          url: canonical,
+          sameAs: [profile.scholar, profile.github, profile.x].filter(Boolean),
+        };
+        schemaNode.textContent = JSON.stringify(schema);
+      }
+
       const socials = [
         ['Google Scholar', profile.scholar, 'scholar'],
         ['GitHub', profile.github, 'github'],
         ['X', profile.x, 'x'],
         ['Email', profile.email && `mailto:${profile.email}`, 'mail'],
-        ['CV', '#cv', 'file'],
+        ['CV', profile.cvUrl, 'file'],
       ];
       document.querySelector('#socials').replaceChildren(...socials.filter(([, url]) => url).map(([label, url, symbol]) => {
         const item = element('li');
@@ -930,12 +1053,14 @@
         return item;
       }));
 
-      if (profile.cvUrl) {
-        const cv = document.querySelector('#cv-download');
-        cv.href = profile.cvUrl;
-        cv.hidden = false;
-        document.querySelector('#cv-placeholder').hidden = true;
-      }
+      const hasCv = Boolean(profile.cvUrl);
+      document.querySelector('#cv').hidden = !hasCv;
+      document.querySelector('#navigation a[href="#cv"]').hidden = !hasCv;
+      const cv = document.querySelector('#cv-download');
+      if (hasCv) cv.href = profile.cvUrl;
+      else cv.removeAttribute('href');
+      cv.hidden = !hasCv;
+      document.querySelector('#cv-placeholder').hidden = hasCv;
     }
 
     function renderNews() {
@@ -1088,7 +1213,7 @@
       content.append(element('h3', paper.title), authors, element('span', `${paper.venue} ${paper.year}`, 'venue'));
 
       const actions = element('div', '', 'paper-actions');
-      Object.entries(paper.links).forEach(([label, url]) => {
+      Object.entries(paper.links || {}).forEach(([label, url]) => {
         if (url) actions.append(link(label, url, 'pill'));
       });
       const bib = element('button', 'BibTeX', 'pill');
@@ -1117,6 +1242,34 @@
       content.append(actions, panel);
       card.append(thumbnail, content);
       return card;
+    }
+
+    function renderProjects() {
+      const hasProjects = projects.length > 0;
+      document.querySelector('#projects').hidden = !hasProjects;
+      document.querySelector('#navigation a[href="#projects"]').hidden = !hasProjects;
+      if (!hasProjects) return;
+
+      document.querySelector('#project-list').replaceChildren(...projects.map(project => {
+        const card = element('article', '', 'project-card');
+        const head = element('div', '', 'project-head');
+        head.append(element('h3', project.title));
+        if (project.year) head.append(element('span', String(project.year), 'venue'));
+        card.append(head);
+        if (project.summary) card.append(element('p', project.summary, 'project-summary'));
+        if (project.tags?.length) {
+          const tags = element('ul', '', 'tag-list');
+          tags.append(...project.tags.map(tag => element('li', tag)));
+          card.append(tags);
+        }
+        const entries = Object.entries(project.links || {}).filter(([, url]) => url);
+        if (entries.length) {
+          const actions = element('div', '', 'paper-actions');
+          entries.forEach(([label, url]) => actions.append(link(label, url, 'pill')));
+          card.append(actions);
+        }
+        return card;
+      }));
     }
 
     function renderExperience() {
@@ -1165,6 +1318,7 @@
       const autoTime = options.querySelector('.sky-option small');
       function update(flowing = false) {
         const now = new Date();
+        document.documentElement.toggleAttribute('data-sky-paused', document.hidden);
         const period = skyClock.apply(mode, now, flowing === true);
         const isAuto = mode === 'auto';
         if (current.textContent !== period.label) current.textContent = period.label;
@@ -1190,6 +1344,11 @@
         } catch {}
         update();
       });
+      options.addEventListener('click', event => {
+        if (event.detail > 0 && event.target.closest('.sky-option')) {
+          requestAnimationFrame(() => { details.open = false; });
+        }
+      });
       window.addEventListener('storage', event => {
         if (event.key === skyClock.storageKey || event.key === null) {
           mode = skyClock.readMode();
@@ -1202,7 +1361,9 @@
         if (details.open && !details.contains(event.target)) details.open = false;
       });
       details.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && details.open) {
+        const confirmChoice = event.key === 'Enter' && !summary.contains(event.target);
+        if ((event.key === 'Escape' || confirmChoice) && details.open) {
+          event.preventDefault();
           event.stopPropagation();
           details.open = false;
           summary.focus();
@@ -1210,13 +1371,15 @@
       });
       update();
       details.hidden = false;
+      requestAnimationFrame(() => document.documentElement.setAttribute('data-sky-ready', ''));
     }
 
     function setupNavigation() {
-      const header = document.querySelector('.header');
       const nav = document.querySelector('#navigation');
       const menu = document.querySelector('.menu-toggle');
+      const skySwitch = document.querySelector('#sky-switch');
       function setOpen(open) {
+        if (open && skySwitch) skySwitch.open = false;
         nav.classList.toggle('is-open', open);
         menu.setAttribute('aria-expanded', String(open));
         menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
@@ -1225,8 +1388,10 @@
       nav.addEventListener('click', event => {
         if (event.target.closest('a')) setOpen(false);
       });
-      document.addEventListener('click', event => {
-        if (!header.contains(event.target)) setOpen(false);
+      document.addEventListener('pointerdown', event => {
+        if (nav.classList.contains('is-open') && !nav.contains(event.target) && !menu.contains(event.target)) {
+          setOpen(false);
+        }
       });
       document.addEventListener('keydown', event => {
         if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
@@ -1235,14 +1400,48 @@
         }
       });
       matchMedia('(max-width: 49rem)').addEventListener('change', () => setOpen(false));
+
+      let scrollScheduled = false;
       function updateCurrent() {
-        const current = [...nav.querySelectorAll('a:not([hidden])')].find(anchor => anchor.hash === location.hash);
+        scrollScheduled = false;
+        const visibleLinks = [...nav.querySelectorAll('a:not([hidden])')];
+        if (!visibleLinks.length) return;
+
+        const pairs = visibleLinks
+          .map(anchor => [anchor, document.querySelector(anchor.getAttribute('href'))])
+          .filter(([, section]) => section && !section.hidden);
+
+        let active = visibleLinks[0];
+        const threshold = 136;
+        const maxScrollReached =
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+
+        for (const [anchor, section] of pairs) {
+          if (section.getBoundingClientRect().top <= threshold) active = anchor;
+        }
+        if (maxScrollReached && pairs.length) {
+          const hashMatch = pairs.find(([anchor, section]) => {
+            if (anchor.hash !== location.hash) return false;
+            const rect = section.getBoundingClientRect();
+            return rect.top > threshold && rect.top < window.innerHeight;
+          });
+          if (hashMatch) active = hashMatch[0];
+          else if (window.scrollY > 40) active = pairs[pairs.length - 1][0];
+        }
+
         nav.querySelectorAll('a').forEach(anchor => {
-          if (anchor === (current || nav.firstElementChild)) anchor.setAttribute('aria-current', 'location');
+          if (anchor === active) anchor.setAttribute('aria-current', 'location');
           else anchor.removeAttribute('aria-current');
         });
       }
-      window.addEventListener('hashchange', updateCurrent);
+      function requestCurrentUpdate() {
+        if (scrollScheduled) return;
+        scrollScheduled = true;
+        requestAnimationFrame(updateCurrent);
+      }
+      window.addEventListener('scroll', requestCurrentUpdate, { passive: true });
+      window.addEventListener('resize', requestCurrentUpdate, { passive: true });
+      window.addEventListener('hashchange', requestCurrentUpdate);
       updateCurrent();
     }
 
@@ -1251,6 +1450,7 @@
     document.querySelector('#paper-list').replaceChildren(...papers.map(renderPaper));
     const publicationsEmpty = document.querySelector('#publications-empty');
     if (publicationsEmpty) publicationsEmpty.hidden = papers.length > 0;
+    renderProjects();
     renderExperience();
     setupSky();
     setupNavigation();
