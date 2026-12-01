@@ -5,17 +5,17 @@
  * 上传 PDF 后，将 cvUrl 改为 'assets/cv.pdf'。没有对应主页的社交链接可以填空字符串。
  */
 const profile = {
-  sampleContent: true, // 换上真实资料后设为 false，移除示例标记。
-  name: 'Your Name',
-  role: 'Ph.D. Student in Computer Science',
-  institution: { name: 'Example University', url: 'https://example.edu/' },
-  bio: 'I study how machines learn to see, reason, and make sense of the visual world. My research focuses on building multimodal systems that generalize beyond the data they were trained on.',
+  sampleContent: true, // 替换示例研究方向、动态及论文后，设为 false 移除这些章节的示例标记。
+  name: 'Junning Tian',
+  role: 'Undergraduate Student',
+  institution: { name: 'Minzu University of China', url: 'https://www.muc.edu.cn/' },
+  bio: 'I began my undergraduate studies at Minzu University of China in 2024.',
   interests: ['Computer Vision', 'Multimodal Learning', 'Generative Models'],
   avatar: { src: 'assets/lunar-avatar.jpg', alt: 'Full moon, used as a placeholder portrait' },
-  scholar: 'https://scholar.google.com/',
+  scholar: '',
   github: 'https://github.com/Aqua-QwQ',
-  x: 'https://x.com/',
-  email: 'you@example.com',
+  x: '',
+  email: '',
   cvUrl: '',
 };
 
@@ -27,7 +27,7 @@ const news = [
   { date: '2026-06', highlight: 'Research internship.', text: 'Joined Example AI Lab for the summer.' },
   { date: '2026-03', highlight: 'Fellowship awarded.', text: 'Received the Example Graduate Research Fellowship.' },
   { date: '2025-12', text: 'Presented a poster on visual representation learning at the department symposium.' },
-  { date: '2025-09', text: 'Started my Ph.D. in Computer Science at Example University.' },
+  { date: '2025-09', text: 'Attended the department’s annual research symposium.' },
 ];
 
 /* 论文数据 / Selected Publications
@@ -67,9 +67,7 @@ const papers = [
 ];
 
 const experience = [
-  { organization: 'Example University', role: 'Ph.D. in Computer Science', dates: '2025 – Present' },
-  { organization: 'Example AI Lab', role: 'Research Intern', dates: 'Summer 2026' },
-  { organization: 'Example Institute of Technology', role: 'B.S. in Computer Science', dates: '2021 – 2025' },
+  { organization: profile.institution.name, role: profile.role, dates: '2024 – Present' },
 ];
 
 /* 页面逻辑 / Rendering and interaction */
@@ -104,11 +102,9 @@ function icon(name) {
 
 function renderProfile() {
   document.title = `${profile.name} · Academic Homepage`;
-  document.querySelector('meta[name="description"]').content = `Academic homepage of ${profile.name}, ${profile.role} at ${profile.institution.name}.`;
+  document.querySelector('meta[name="description"]').content = `Academic homepage of ${profile.name}. ${profile.bio}`;
   document.querySelectorAll('[data-name]').forEach(node => { node.textContent = profile.name; });
-  if (profile.sampleContent) {
-    document.querySelector('#profile-eyebrow').append(' · Sample Profile');
-  }
+  document.querySelectorAll('[data-sample-label]').forEach(label => { label.hidden = !profile.sampleContent; });
   document.querySelector('#role').textContent = profile.role;
   const institution = document.querySelector('#institution');
   institution.textContent = profile.institution.name;
