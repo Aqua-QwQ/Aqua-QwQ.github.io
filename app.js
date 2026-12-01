@@ -354,7 +354,8 @@ function setupNavigation() {
 renderProfile();
 renderNews();
 document.querySelector('#paper-list').replaceChildren(...papers.map(renderPaper));
-document.querySelector('#publications-empty').hidden = papers.length > 0;
+const publicationsEmpty = document.querySelector('#publications-empty');
+if (publicationsEmpty) publicationsEmpty.hidden = papers.length > 0;
 renderExperience();
 setupTheme();
 setupNavigation();
