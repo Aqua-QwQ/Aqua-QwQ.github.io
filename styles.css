@@ -292,7 +292,7 @@ h1 { margin: .15rem 0 .45rem; font: 600 clamp(4.1rem, 9vw, 7.25rem)/.98 var(--se
 .experience-list p { color: var(--muted); font-size: .9375rem; }
 .experience-list span { color: var(--quiet); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .cv-section { margin-bottom: 3.5rem; }
-.cv-placeholder { color: var(--muted); font-size: .9375rem; }
+.publications-empty, .cv-placeholder { color: var(--muted); font-size: .9375rem; }
 .footer { display: flex; gap: .85rem; align-items: center; justify-content: space-between; padding-block: 1.35rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: .875rem; }
 .footer-moon { color: var(--accent); font-size: 1.1rem; }
 .footer-note { font: italic 600 1.25rem/1.15 var(--serif); color: var(--blue); }

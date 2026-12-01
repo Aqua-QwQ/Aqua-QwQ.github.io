@@ -5,7 +5,7 @@
  * 上传 PDF 后，将 cvUrl 改为 'assets/cv.pdf'。没有对应主页的社交链接可以填空字符串。
  */
 const profile = {
-  sampleContent: true, // 替换示例动态及论文后，设为 false 移除这两个章节的示例标记。
+  sampleContent: true, // 替换示例动态后，设为 false 移除动态区的示例标记。
   name: 'Junning Tian',
   role: 'Undergraduate Student',
   institution: { name: 'Minzu University of China', url: 'https://www.muc.edu.cn/' },
@@ -23,7 +23,6 @@ const profile = {
  * 可选的 highlight 会加粗，并放在 text 之前。
  */
 const news = [
-  { date: '2026-09', highlight: 'Paper accepted.', text: 'Learning Across Visual Modalities will appear at NeurIPS 2026.' },
   { date: '2026-06', highlight: 'Research internship.', text: 'Joined Example AI Lab for the summer.' },
   { date: '2026-03', highlight: 'Fellowship awarded.', text: 'Received the Example Graduate Research Fellowship.' },
   { date: '2025-12', text: 'Presented a poster on visual representation learning at the department symposium.' },
@@ -31,40 +30,16 @@ const news = [
 ];
 
 /* 论文数据 / Selected Publications
- * 复制一个对象来添加论文。authors 中与 profile.name 完整匹配的名字会自动加粗，
+ * 将下面的示例对象填入 papers 数组即可添加论文。
+ * { title: 'Paper title', authors: [profile.name], venue: 'Conference', year: 2026,
+ *   citationKey: 'tian2026title', image: '', imageAlt: '', links: { Paper: '' }, bibtex: '' }
+ * authors 中与 profile.name 完整匹配的名字会自动加粗，
  * 也支持在名字末尾添加 *、† 或 ‡。image 可用相对路径或留空以展示示例缩略图。
  * links 可填 Paper / Code / Project Page 的实际地址。未提供地址的按钮会隐藏。
  * bibtex 填正式引文。留空时，页面会依据作者、标题、会议和年份生成示例引文。
  * entryType / venueField 可一起改为 article / journal，适用于期刊文章。
  */
-const papers = [
-  {
-    title: 'Learning Across Visual Modalities',
-    authors: ['Your Name', 'Alex Chen', 'Maya Patel'],
-    venue: 'NeurIPS',
-    year: 2026,
-    entryType: 'inproceedings',
-    venueField: 'booktitle',
-    citationKey: 'name2026modalities',
-    image: '',
-    imageAlt: 'Illustrative thumbnail of rose and blue points along elliptical paths',
-    links: { Paper: 'https://example.com/', Code: 'https://example.com/', 'Project Page': 'https://example.com/' },
-    bibtex: '',
-  },
-  {
-    title: 'Compositional Priors for Open-World Vision',
-    authors: ['Maya Patel', 'Your Name', 'Sam Rivera'],
-    venue: 'CVPR',
-    year: 2026,
-    entryType: 'inproceedings',
-    venueField: 'booktitle',
-    citationKey: 'patel2026compositional',
-    image: '',
-    imageAlt: 'Illustrative thumbnail of a violet point cloud across elliptical paths',
-    links: { Paper: 'https://example.com/', Code: 'https://example.com/', 'Project Page': 'https://example.com/' },
-    bibtex: '',
-  },
-];
+const papers = [];
 
 const experience = [
   { organization: profile.institution.name, role: profile.role, dates: '2024 – Present' },
@@ -379,6 +354,7 @@ function setupNavigation() {
 renderProfile();
 renderNews();
 document.querySelector('#paper-list').replaceChildren(...papers.map(renderPaper));
+document.querySelector('#publications-empty').hidden = papers.length > 0;
 renderExperience();
 setupTheme();
 setupNavigation();
