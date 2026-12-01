@@ -5,7 +5,6 @@
  * 上传 PDF 后，将 cvUrl 改为 'assets/cv.pdf'。没有对应主页的社交链接可以填空字符串。
  */
 const profile = {
-  sampleContent: true, // 替换示例动态后，设为 false 移除动态区的示例标记。
   name: 'Junning Tian',
   role: 'Undergraduate Student',
   institution: { name: 'Minzu University of China', url: 'https://www.muc.edu.cn/' },
@@ -22,12 +21,7 @@ const profile = {
 /* 动态由新到旧排列。date 用 YYYY-MM 或 YYYY-MM-DD。
  * 可选的 highlight 会加粗，并放在 text 之前。
  */
-const news = [
-  { date: '2026-06', highlight: 'Research internship.', text: 'Joined Example AI Lab for the summer.' },
-  { date: '2026-03', highlight: 'Fellowship awarded.', text: 'Received the Example Graduate Research Fellowship.' },
-  { date: '2025-12', text: 'Presented a poster on visual representation learning at the department symposium.' },
-  { date: '2025-09', text: 'Attended the department’s annual research symposium.' },
-];
+const news = [];
 
 /* 论文数据 / Selected Publications
  * 将下面的示例对象填入 papers 数组即可添加论文。
@@ -79,7 +73,6 @@ function renderProfile() {
   document.title = `${profile.name} · Academic Homepage`;
   document.querySelector('meta[name="description"]').content = `Academic homepage of ${profile.name}. ${profile.bio}`;
   document.querySelectorAll('[data-name]').forEach(node => { node.textContent = profile.name; });
-  document.querySelectorAll('[data-sample-label]').forEach(label => { label.hidden = !profile.sampleContent; });
   document.querySelector('#role').textContent = profile.role;
   const institution = document.querySelector('#institution');
   institution.textContent = profile.institution.name;
@@ -116,6 +109,11 @@ function renderProfile() {
 }
 
 function renderNews() {
+  const hasNews = news.length > 0;
+  document.querySelector('#news').hidden = !hasNews;
+  document.querySelector('#navigation a[href="#news"]').hidden = !hasNews;
+  if (!hasNews) return;
+
   const list = document.querySelector('#news-list');
   const viewport = list.parentElement;
   const toggle = document.querySelector('#news-toggle');
@@ -341,7 +339,7 @@ function setupNavigation() {
   });
   matchMedia('(max-width: 46rem)').addEventListener('change', () => setOpen(false));
   function updateCurrent() {
-    const current = [...nav.querySelectorAll('a')].find(anchor => anchor.hash === location.hash);
+    const current = [...nav.querySelectorAll('a:not([hidden])')].find(anchor => anchor.hash === location.hash);
     nav.querySelectorAll('a').forEach(anchor => {
       if (anchor === (current || nav.firstElementChild)) anchor.setAttribute('aria-current', 'location');
       else anchor.removeAttribute('aria-current');
