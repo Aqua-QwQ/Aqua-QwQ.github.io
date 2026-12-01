@@ -15,6 +15,28 @@
         { key: 'dusk', label: 'Dusk', start: 17, end: 20 },
         { key: 'night', label: 'Night', start: 20, end: 5 },
       ];
+      // 24 小时循环中的视觉锚点。时间是本地小时，后续列为月亮 X(vw)、Y(vh)、
+      // 大小、亮度、星尘透明度、云层透明度、残月遮罩。相邻两点之间连续插值。
+      const frames = [
+        [0, 'midnight',   52,  8, 1.02, .94, .68, .18,  0],
+        [3, 'night',      19, 13,  .91, .88, .61, .22, 18],
+        [4.75, 'twilight', 5, 22,  .82, .76, .42, .39, 43],
+        [6.5, 'dawn',      4, 16,  .77, .72, .06, .72, 54],
+        [10, 'day',       32,  5,  .63, .28,   0, .88, 45],
+        [13.5, 'noon',    55,  3,  .60, .15,   0, .92, 18],
+        [16, 'day',       72,  7,  .63, .28,   0, .78,  0],
+        [18.25, 'dusk',   88, 24,  .81, .85, .21, .62,  0],
+        [20.5, 'twilight', 86, 16, .90, .91, .49, .39,  0],
+        [22.5, 'night',   72,  9,  .98, .95, .60, .25,  0],
+        [24, 'midnight',  52,  8, 1.02, .94, .68, .18,  0],
+      ];
+      // 与 .sky-gradient 的 HTML 堆叠顺序一致，从底层到顶层。
+      const layers = ['midnight', 'night', 'twilight', 'dawn', 'day', 'noon', 'dusk'];
+      const sceneProperties = [
+        ['--auto-moon-x', 'vw'], ['--auto-moon-y', 'vh'], ['--auto-moon-scale', ''],
+        ['--auto-moon-opacity', ''], ['--auto-stars', ''], ['--auto-clouds', ''],
+        ['--auto-crescent', '%'],
+      ];
       const storageKey = 'academic-sky';
       const root = document.documentElement;
 
@@ -32,9 +54,36 @@
         return 'auto';
       }
 
-      function apply(mode) {
-        const period = periods.find(period => period.key === mode) || localPeriod();
+      function apply(mode, now = new Date(), flowing = false) {
+        const manual = periods.find(period => period.key === mode);
+        const period = manual || localPeriod(now.getHours());
         root.dataset.sky = period.key;
+        root.toggleAttribute('data-sky-flow', !manual && flowing);
+        root.toggleAttribute('data-sky-auto', !manual);
+        if (manual) {
+          layers.forEach(layer => root.style.removeProperty(`--wash-${layer}`));
+          sceneProperties.forEach(([property]) => root.style.removeProperty(property));
+          return period;
+        }
+
+        const hour = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+        const next = frames.findIndex(([time]) => time > hour);
+        const from = frames[next - 1];
+        const to = frames[next];
+        const progress = (hour - from[0]) / (to[0] - from[0]);
+        const fromAbove = layers.indexOf(from[1]) > layers.indexOf(to[1]);
+        // 下层保持不透明，上层调整透明度，让两种渐变混合时没有底色闪动。
+        layers.forEach(layer => {
+          let opacity = 0;
+          if (layer === from[1]) opacity = fromAbove ? 1 - progress : 1;
+          if (layer === to[1]) opacity = fromAbove ? 1 : progress;
+          root.style.setProperty(`--wash-${layer}`, opacity.toFixed(5));
+        });
+        sceneProperties.forEach(([property, unit], index) => {
+          const a = from[index + 2];
+          const b = to[index + 2];
+          root.style.setProperty(property, `${(a + (b - a) * progress).toFixed(4)}${unit}`);
+        });
         return period;
       }
 
@@ -424,32 +473,55 @@
     /* 独立色层交叉淡入。每层只过渡 opacity，云带与月亮单独移动。 */
     .sky { position: fixed; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
     .sky-gradient, .sky-particles, .sky-edge { position: absolute; inset: 0; }
-    .sky-gradient { opacity: 0; transition: opacity 1.65s ease; }
+    .sky-gradient { opacity: var(--wash, 0); transition: opacity 1.65s ease; }
+    [data-sky-flow] .sky-gradient,
+    [data-sky-flow] .sky-moon,
+    [data-sky-flow] .sky-particles,
+    [data-sky-flow] .sky .cloud {
+      transition-duration: 27s;
+      transition-timing-function: linear;
+    }
+    .sky-gradient.midnight {
+      --wash: var(--wash-midnight, 0);
+      background: radial-gradient(ellipse at 51% 8%, #252c53, transparent 51%), linear-gradient(170deg, #080b15, #100f23 59%, #1b2137);
+    }
+    .sky-gradient.twilight {
+      --wash: var(--wash-twilight, 0);
+      background: radial-gradient(ellipse at 86% 86%, #c187a4, transparent 56%), linear-gradient(162deg, #202d57, #465582 44%, #8c7a9d 82%, #bc8d9e);
+    }
     .sky-gradient.dawn {
+      --wash: var(--wash-dawn, var(--preset-wash, 0));
       background:
         radial-gradient(ellipse at 16% 74%, #fff1c8 0%, transparent 55%),
         radial-gradient(ellipse at 86% 38%, #cccce1, transparent 55%),
         linear-gradient(165deg, #a5bbd9 0%, #e7e7ee 48%, #f8d6bb 100%);
     }
     .sky-gradient.day {
+      --wash: var(--wash-day, var(--preset-wash, 0));
       background:
         radial-gradient(ellipse at 76% -10%, #f9fdff, transparent 50%),
         radial-gradient(ellipse at 14% 82%, #fcfbfa, transparent 63%),
         linear-gradient(155deg, #a8c6e4 0%, #d8e8f5 47%, #f6f9fd 100%);
     }
+    .sky-gradient.noon {
+      --wash: var(--wash-noon, 0);
+      background: radial-gradient(ellipse at 53% -12%, #f8fdff, transparent 50%), linear-gradient(162deg, #77afd8, #c9e4f5 48%, #f9fbff);
+    }
     .sky-gradient.dusk {
+      --wash: var(--wash-dusk, var(--preset-wash, 0));
       background:
         radial-gradient(ellipse at 77% 79%, #f7c496 0%, transparent 50%),
         radial-gradient(ellipse at 3% 89%, #ba7b99, transparent 59%),
         linear-gradient(159deg, #777cb2 0%, #a598c3 40%, #dca1a9 74%, #eec7b1 100%);
     }
     .sky-gradient.night {
+      --wash: var(--wash-night, var(--preset-wash, 0));
       background:
         radial-gradient(ellipse at 88% 14%, #273050, transparent 45%),
         radial-gradient(ellipse at 13% 96%, #222844, transparent 56%),
         linear-gradient(152deg, #0b0e17, #181d31);
     }
-    [data-sky="dawn"] .dawn, [data-sky="day"] .day, [data-sky="dusk"] .dusk, [data-sky="night"] .night { opacity: 1; }
+    [data-sky="dawn"] .dawn, [data-sky="day"] .day, [data-sky="dusk"] .dusk, [data-sky="night"] .night { --preset-wash: 1; }
     .sky-edge { background: radial-gradient(ellipse at 50% 45%, transparent 44%, rgb(25 27 56 / 13%) 100%); }
     .sky-moon {
       position: absolute;
@@ -457,8 +529,11 @@
       width: clamp(3.85rem, 8vw, 7.35rem);
       aspect-ratio: 1;
       border-radius: 50%;
-      transform: translate3d(var(--moon-x), var(--moon-y), 0) scale(var(--moon-scale));
-      opacity: var(--moon-opacity);
+      --visible-moon-x: var(--auto-moon-x, var(--moon-x));
+      --visible-moon-y: var(--auto-moon-y, var(--moon-y));
+      --visible-moon-scale: var(--auto-moon-scale, var(--moon-scale));
+      transform: translate3d(var(--visible-moon-x), var(--visible-moon-y), 0) scale(var(--visible-moon-scale));
+      opacity: var(--auto-moon-opacity, var(--moon-opacity));
       transition: transform 1.6s ease, opacity 1.4s ease, box-shadow 1.3s ease;
       box-shadow: 0 0 3.35rem color-mix(in srgb, var(--moon-glow), transparent var(--moon-halo-mix));
     }
@@ -467,7 +542,8 @@
       border-radius: inherit;
       content: "";
       background: radial-gradient(circle at 31% 28%, #fff 0%, var(--moon-tint) 63%, var(--moon-glow) 100%);
-      mask-image: radial-gradient(circle at 66% 35%, transparent var(--crescent), #000 calc(var(--crescent) + .45%));
+      --visible-crescent: var(--auto-crescent, var(--crescent));
+      mask-image: radial-gradient(circle at 66% 35%, transparent var(--visible-crescent), #000 calc(var(--visible-crescent) + .45%));
     }
     .sky .cloud {
       position: absolute;
@@ -478,7 +554,7 @@
       bottom: -2%;
       fill: var(--cloud-near);
       stroke: none;
-      opacity: var(--cloud-opacity);
+      opacity: var(--auto-clouds, var(--cloud-opacity));
       transition: opacity 1.5s ease, fill 1.5s ease;
       mask-image: linear-gradient(to bottom, transparent 0%, #000 27%, #000 63%, transparent);
       animation: cloud-drift 65s ease-in-out infinite alternate;
@@ -487,11 +563,11 @@
       bottom: 10%;
       height: 25vh;
       fill: var(--cloud-far);
-      opacity: calc(var(--cloud-opacity) * .58);
+      opacity: calc(var(--auto-clouds, var(--cloud-opacity)) * .58);
       animation: cloud-drift 82s -31s ease-in-out infinite alternate-reverse;
     }
     @keyframes cloud-drift { to { transform: translateX(5%); } }
-    .sky-particles { opacity: var(--star-opacity); transition: opacity 1.4s ease; }
+    .sky-particles { opacity: var(--auto-stars, var(--star-opacity)); transition: opacity 1.4s ease; }
     .sky-particles i {
       position: absolute;
       top: var(--y);
@@ -503,7 +579,7 @@
       box-shadow: 0 0 .35rem var(--star);
       animation: starlight 24s var(--delay, 0s) ease-in-out infinite alternate;
     }
-    [data-sky="day"] .sky-particles i { animation-play-state: paused; }
+    [data-sky="day"]:not([data-sky-auto]) .sky-particles i { animation-play-state: paused; }
     @keyframes starlight {
       from { opacity: .3; transform: translate(0, -.2rem); }
       to { opacity: 1; transform: translate(.5rem, 1.65rem); }
@@ -592,7 +668,7 @@
       .reading-shell { margin-top: 2.75rem; border-radius: 1.05rem; }
       .sky-moon {
         width: 1.8rem;
-        transform: translate3d(var(--moon-x), 4.85rem, 0) scale(var(--moon-scale));
+        transform: translate3d(var(--visible-moon-x), 4.85rem, 0) scale(var(--visible-moon-scale));
         box-shadow: 0 0 1.25rem color-mix(in srgb, var(--moon-glow), transparent var(--moon-halo-mix));
       }
       .sky-switch summary { gap: .38rem; padding-inline: .6rem; }
@@ -617,9 +693,12 @@
     <symbol id="sky-icon-night" viewBox="0 0 24 24"><path d="M20.5 15.3A8.7 8.7 0 0 1 9 3.5a8.8 8.8 0 1 0 11.5 11.8Z"/><path d="M17 3v5m-2.5-2.5h5"/></symbol>
   </svg>
   <div class="sky" aria-hidden="true">
+    <div class="sky-gradient midnight"></div>
     <div class="sky-gradient night"></div>
+    <div class="sky-gradient twilight"></div>
     <div class="sky-gradient dawn"></div>
     <div class="sky-gradient day"></div>
+    <div class="sky-gradient noon"></div>
     <div class="sky-gradient dusk"></div>
     <div class="sky-edge"></div>
     <div class="sky-particles">
@@ -1045,7 +1124,8 @@
       let mode = skyClock.readMode();
       let tick;
 
-      const formatTime = hour => `${String(hour).padStart(2, '0')}:00`;
+      const pad = number => String(number).padStart(2, '0');
+      const formatTime = hour => `${pad(hour)}:00`;
       const choices = [{ key: 'auto', label: 'Auto' }, ...skyClock.periods];
       choices.forEach(({ key, label, start, end }) => {
         const item = element('label', '', 'sky-option');
@@ -1067,19 +1147,23 @@
         options.append(item);
       });
 
-      function update() {
-        const period = skyClock.apply(mode);
+      const autoTime = options.querySelector('.sky-option small');
+      function update(flowing = false) {
+        const now = new Date();
+        const period = skyClock.apply(mode, now, flowing === true);
         const isAuto = mode === 'auto';
         if (current.textContent !== period.label) current.textContent = period.label;
         autoPrefix.hidden = !isAuto;
         symbol.setAttribute('href', `#sky-icon-${period.key}`);
         summary.setAttribute('aria-label', `Sky appearance, ${isAuto ? 'automatic' : 'manual'}, ${period.label}`);
         options.querySelector(`input[value="${mode}"]`).checked = true;
+        autoTime.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())} local`;
 
         clearTimeout(tick);
         if (isAuto && !document.hidden) {
-          // 在下一分钟边界检查，覆盖跨时段、系统时钟变化与页面恢复。
-          tick = setTimeout(update, 60000 - Date.now() % 60000 + 20);
+          // 每半分钟取样，CSS 将相邻的天色平滑衔接。
+          const interval = 30000;
+          tick = setTimeout(() => update(true), interval - now.getTime() % interval + 20);
         }
       }
 
