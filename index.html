@@ -93,7 +93,7 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
   <style>
     /* 四时配色。每套主题同时定义阅读层、天空细节、月亮位置与可见度。 */
     :root {
@@ -295,7 +295,7 @@
       gap: clamp(1rem, 3vw, 2.5rem);
       padding: clamp(2.75rem, 5.5vw, 5.3rem) 0 clamp(2.4rem, 5vw, 4.6rem);
     }
-    .eyebrow, .interests h2 {
+    .interests h2 {
       color: var(--quiet);
       font-size: .8125rem;
       line-height: 1.4;
@@ -303,13 +303,29 @@
       letter-spacing: .14em;
       text-transform: uppercase;
     }
-    .eyebrow { display: flex; align-items: center; gap: .65rem; color: var(--accent); }
-    .eyebrow span { display: inline-block; width: 1.35rem; height: 1px; background: currentColor; }
-    h1 { margin: .15rem 0 .45rem; font: 600 clamp(3.55rem, 7.7vw, 6.4rem)/.98 var(--serif); letter-spacing: -.055em; }
-    .affiliation { color: var(--blue); font-size: .95rem; font-weight: 500; }
-    .affiliation a { color: inherit; text-decoration-color: var(--orbit); }
+    .bio h1 {
+      margin-bottom: clamp(1rem, 2vw, 1.35rem);
+      font: 600 clamp(2.55rem, 5.15vw, 4.6rem)/1.12 "Source Serif 4", Georgia, serif;
+      letter-spacing: -.042em;
+      text-wrap: balance;
+    }
+    .affiliation {
+      display: grid;
+      justify-items: start;
+      gap: .22rem;
+      padding-inline-start: .85rem;
+      border-inline-start: 2px solid var(--accent);
+      color: var(--muted);
+      font-size: .9rem;
+      line-height: 1.45;
+    }
+    .affiliation a {
+      color: var(--blue);
+      font-size: 1rem;
+      font-weight: 600;
+      text-decoration-color: var(--orbit);
+    }
     .affiliation a:hover { color: var(--accent); }
-    .affiliation-dot { padding-inline: .2rem; color: var(--quiet); }
     .intro { max-width: 36rem; margin-top: 1.35rem; color: var(--muted); }
     .interests { margin-top: 1.6rem; }
     .tag-list, .socials { display: flex; flex-wrap: wrap; gap: .45rem .55rem; padding: 0; list-style: none; }
@@ -461,9 +477,6 @@
     }
     @media (max-width: 32rem) {
       .shell, .nav-shell { width: calc(100% - 2rem); }
-      .eyebrow { font-size: .75rem; letter-spacing: .1em; }
-      .affiliation-dot { display: none; }
-      .affiliation a { display: block; }
       .news-list li { grid-template-columns: 5.15rem 1fr; gap: .45rem; }
       .paper-card { grid-template-columns: 1fr; gap: .8rem; padding: .8rem; }
       .paper-thumb { max-height: 11rem; aspect-ratio: 1.9; }
@@ -753,9 +766,11 @@
     <section class="hero" id="about" aria-labelledby="name">
       <div class="bio">
         <!-- 身份、机构、简介与研究方向在本文件底部的 Profile 配置中替换。 -->
-        <p class="eyebrow"><span></span>Academic Homepage</p>
         <h1 id="name" data-name>Junning Tian</h1>
-        <p class="affiliation"><span id="role">Undergraduate Student</span><span class="affiliation-dot" aria-hidden="true"> · </span><a id="institution" href="https://www.muc.edu.cn/">Minzu University of China</a></p>
+        <p class="affiliation">
+          <a id="institution" href="https://www.muc.edu.cn/">Minzu University of China</a>
+          <span id="role">Undergraduate Student</span>
+        </p>
         <p class="intro" id="bio">I began my undergraduate studies at Minzu University of China in 2024.</p>
         <div class="interests">
           <h2>Research Interests</h2>
