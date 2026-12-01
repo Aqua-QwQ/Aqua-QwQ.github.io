@@ -5,12 +5,12 @@
  * 上传 PDF 后，将 cvUrl 改为 'assets/cv.pdf'。没有对应主页的社交链接可以填空字符串。
  */
 const profile = {
-  sampleContent: true, // 替换示例研究方向、动态及论文后，设为 false 移除这些章节的示例标记。
+  sampleContent: true, // 替换示例动态及论文后，设为 false 移除这两个章节的示例标记。
   name: 'Junning Tian',
   role: 'Undergraduate Student',
   institution: { name: 'Minzu University of China', url: 'https://www.muc.edu.cn/' },
   bio: 'I began my undergraduate studies at Minzu University of China in 2024.',
-  interests: ['Computer Vision', 'Multimodal Learning', 'Generative Models'],
+  interests: ['AI Agents', 'Large Language Models (LLMs)'],
   avatar: { src: 'assets/lunar-avatar.jpg', alt: 'Full moon, used as a placeholder portrait' },
   scholar: '',
   github: 'https://github.com/Aqua-QwQ',
